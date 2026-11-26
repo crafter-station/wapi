@@ -75,6 +75,34 @@ curl -X POST https://api.wapi.crafter.run/api/decrypt-media \
 
 You do not need to unwrap the webhook payload — pass the node as it arrived.
 
+## Stickers with sound
+
+An audio sticker is one message carrying **two** encrypted files, each with its own `mediaKey`.
+It arrives as an ordinary `stickerMessage` with the sound nested inside it:
+
+```json
+{ "stickerMessage": {
+    "mimetype": "image/webp", "url": "…", "mediaKey": "…",
+    "audioMessage": { "mimetype": "audio/ogg; codecs=opus", "url": "…", "mediaKey": "…" } } }
+```
+
+So a handler that already saves stickers keeps working untouched — posting the message to
+`decrypt-media` returns the sticker, as it always did. For the sound, lift the nested node to
+where an audio message would be and post that:
+
+```bash
+curl -X POST https://api.wapi.crafter.run/api/decrypt-media \
+  -H "Authorization: Bearer $KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"data":{"messages":{"message":{"audioMessage":{ ...stickerMessage.audioMessage... }}}}}'
+```
+
+Two calls, two one-hour URLs. `decrypt-media` itself is unchanged: it never learned about audio
+stickers, it is simply handed an audio node.
+
+On the wire WhatsApp wraps the sticker in an `audioStickerMessage` envelope. wapi removes it, so
+a sticker you sent and one you received look the same in a webhook.
+
 ## Two kinds of URL
 
 The difference matters when you decide what to store.

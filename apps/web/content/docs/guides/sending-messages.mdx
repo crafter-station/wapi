@@ -9,6 +9,7 @@ operations:
   - postApiMessagesMessageResend
   - postApiMessagesRead
   - postApiMessagesReact
+  - postApiMessagesAudioSticker
 ---
 
 `POST /api/send-message` handles everything. There is no separate route for images, and none for
@@ -122,6 +123,39 @@ Addressed by **WhatsApp key, not `msgId`** — you mostly react to messages some
 those have no `msgId` because wapi never assigned one. Take the key from the webhook payload.
 
 An empty `emoji` removes the reaction. That is WhatsApp's convention rather than a second endpoint.
+
+## Stickers with sound
+
+A **wapi extension**. WhatsApp's audio stickers — a sticker that plays a sound when tapped — are
+newer than the interface wapi clones, and WasenderAPI has no way to send one.
+
+```bash
+curl -X POST https://api.wapi.crafter.run/api/messages/audio-sticker \
+  -H "Authorization: Bearer $KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"to":"+51999888777",
+       "stickerUrl":"https://example.com/bell.webp",
+       "audioUrl":"https://example.com/bell.ogg"}'
+```
+
+It answers exactly as `send-message` does, and the `msgId` behaves like any other.
+
+It is a separate route on purpose. `stickerUrl` plus `audioUrl` on `send-message` would be the
+obvious shape, but that body is the cloned one, where two content fields is an error — and it
+stays one.
+
+Three things to know before relying on it:
+
+- **The audio must be Ogg/Opus.** Nothing transcodes it. WhatsApp accepts a file it cannot play
+  and reports nothing: the sticker arrives silent. `ffmpeg -i in.mp3 -vn -map 0:a:0 -c:a libopus
+  out.ogg` produces a file that works; an `.ogg` with embedded cover art has been reported not to.
+- **Keep it short.** A limit near 1 MB has been reported. wapi does not enforce a number nobody
+  has confirmed, so a file over it fails the same silent way.
+- **It is a beta feature of WhatsApp itself**, rolling out gradually and documented nowhere by
+  them. A recipient on an older client may see nothing at all. The wire format here follows what
+  open-source clients have observed, and can change without notice.
+
+Receiving one is covered under [Media](/docs/guides/media#stickers-with-sound).
 
 ## Read receipts
 

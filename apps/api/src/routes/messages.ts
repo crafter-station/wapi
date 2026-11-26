@@ -1,7 +1,13 @@
 import { Hono, type Context } from "hono";
 import { and, eq } from "drizzle-orm";
 import { messages, whatsappSessions, type Db } from "@wapi/db";
-import { ok, fail, postApiSendMessageBody, putApiMessagesMsgIdBody } from "@wapi/contracts";
+import {
+  ok,
+  fail,
+  postApiMessagesAudioStickerBody,
+  postApiSendMessageBody,
+  putApiMessagesMsgIdBody,
+} from "@wapi/contracts";
 import { validationFailure, resolveRecipient, type SendContent, type SendOptions } from "@wapi/core";
 import { gateway, GatewayUnavailableError, SessionNotConnectedError } from "../gateway-client.ts";
 
@@ -14,6 +20,51 @@ import { gateway, GatewayUnavailableError, SessionNotConnectedError } from "../g
  */
 export function messageRoutes(db: Db) {
   const app = new Hono();
+
+  /**
+   * The tail every send shares: hand the content to the gateway, mint the `msgId`, answer.
+   *
+   * `to` is the recipient as the caller wrote it and `jid` what it resolved to — the response
+   * echoes the former, the gateway needs the latter.
+   */
+  const deliver = async (
+    c: Context,
+    sessionId: number,
+    to: unknown,
+    jid: string,
+    content: SendContent,
+    opts: SendOptions,
+    logged: Record<string, unknown>,
+  ) => {
+    const [session] = await db
+      .select()
+      .from(whatsappSessions)
+      .where(eq(whatsappSessions.id, sessionId))
+      .limit(1);
+    if (!session) return c.json(fail("The specified session was not found."), 404);
+
+    try {
+      const sent = await gateway.send(sessionId, jid, content, opts);
+
+      // The integer msgId is minted here by the database sequence, not by WhatsApp.
+      const [row] = await db
+        .insert(messages)
+        .values({
+          sessionId,
+          waKey: sent.key,
+          remoteJid: sent.remoteJid,
+          fromMe: true,
+          status: "in_progress",
+          content: session.logMessages ? logged : null,
+        })
+        .returning({ msgId: messages.msgId });
+
+      // `jid` echoes the recipient as supplied, not normalised — matching their example.
+      return c.json(ok({ msgId: row!.msgId, jid: to, status: "in_progress" }));
+    } catch (err) {
+      return messageError(c, err);
+    }
+  };
 
   app.post("/send-message", async (c) => {
     const auth = c.get("auth");
@@ -34,13 +85,6 @@ export function messageRoutes(db: Db) {
     if ("error" in built) {
       return c.json(validationFailure({ issues: [{ path: [built.field], message: built.error }] }), 422);
     }
-
-    const [session] = await db
-      .select()
-      .from(whatsappSessions)
-      .where(eq(whatsappSessions.id, auth.sessionId))
-      .limit(1);
-    if (!session) return c.json(fail("The specified session was not found."), 404);
 
     /** `replyTo` takes our integer msgId — which is why the sequence is global (§1.2). */
     let quoted: Record<string, unknown> | undefined;
@@ -82,31 +126,43 @@ export function messageRoutes(db: Db) {
     }
     if (b["viewOnce"] === true) opts.viewOnce = true;
 
-    try {
-      const sent = await gateway.send(auth.sessionId, recipient.jid, built.content, opts);
+    return deliver(c, auth.sessionId, b["to"], recipient.jid, built.content, opts, summarise(b));
+  });
 
-      // The integer msgId is minted here by the database sequence, not by WhatsApp.
-      const [row] = await db
-        .insert(messages)
-        .values({
-          sessionId: auth.sessionId,
-          waKey: sent.key,
-          remoteJid: sent.remoteJid,
-          fromMe: true,
-          status: "in_progress",
-          content: session.logMessages ? summarise(b) : null,
-        })
-        .returning({ msgId: messages.msgId });
-
-      // `jid` echoes the recipient as supplied, not normalised — matching their example.
-      return c.json(ok({ msgId: row!.msgId, jid: b["to"], status: "in_progress" }));
-    } catch (err) {
-      if (err instanceof SessionNotConnectedError) return c.json(fail(err.message), 409);
-      if (err instanceof GatewayUnavailableError) {
-        return c.json(fail("The WhatsApp service is temporarily unavailable. Please retry."), 503);
-      }
-      throw err;
+  /**
+   * POST /api/messages/audio-sticker — session-key scoped. **A wapi extension.**
+   *
+   * A sticker that plays a sound: one message carrying two files. It has its own route rather
+   * than a second content field on `send-message` because that body belongs to the interface
+   * being cloned, where two content fields is an error (see `extensions.ts`).
+   *
+   * Nothing here inspects the audio. It is fetched by the gateway at send time, and a file
+   * WhatsApp cannot play is not rejected by WhatsApp either — it arrives as a silent sticker.
+   */
+  app.post("/messages/audio-sticker", async (c) => {
+    const auth = c.get("auth");
+    if (auth.kind !== "session") {
+      return c.json(fail("This endpoint requires a session API key."), 403);
     }
+
+    const parsed = postApiMessagesAudioStickerBody.safeParse(await c.req.json().catch(() => ({})));
+    if (!parsed.success) return c.json(validationFailure(parsed.error), 422);
+    const { to, stickerUrl, audioUrl } = parsed.data;
+
+    const recipient = resolveRecipient(to);
+    if (!recipient.ok) {
+      return c.json(validationFailure({ issues: [{ path: ["to"], message: recipient.reason }] }), 422);
+    }
+
+    return deliver(
+      c,
+      auth.sessionId,
+      to,
+      recipient.jid,
+      { audioUrl, kind: "sticker", url: stickerUrl },
+      {},
+      { audioUrl, stickerUrl },
+    );
   });
 
   /**

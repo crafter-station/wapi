@@ -6,7 +6,7 @@ import { COVERAGE } from "@wapi/cli/coverage";
  *
  * Every row comes from `COVERAGE` — the table `ops/check-cli-in-sync.mjs` already checks in both
  * directions — joined against the route contract for the method, path and credential. Writing this
- * list by hand would make it the fourth place the 57 operations are enumerated, and the only one
+ * list by hand would make it the fourth place the 58 operations are enumerated, and the only one
  * nothing verifies. Generated, it cannot describe a command that does not exist, and a new
  * endpoint appears here the moment it is covered.
  */

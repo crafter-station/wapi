@@ -326,6 +326,12 @@ export const SUCCESS_RESPONSES: Record<string, SuccessResponse> = {
     schema: ok(z.object({ id: z.string().nullable(), emoji: z.string() })),
   },
 
+  // wapi extension — see `extensions.ts`. Deliberately the same shape `send-message` answers.
+  postApiMessagesAudioSticker: {
+    status: 200,
+    schema: ok(z.object({ msgId: z.number().int(), jid: z.string(), status: z.string() })),
+  },
+
   // -- media: `publicUrl` at the top level
   postApiUpload: {
     status: 200,

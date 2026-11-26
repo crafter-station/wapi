@@ -438,6 +438,29 @@ describe("the conversation", () => {
     ]);
   });
 
+  test("an audio sticker emits the nesting a real one has", async () => {
+    const { engine } = await connected(3);
+    const seen: EngineEvent[] = [];
+    engine.on((e) => seen.push(e));
+    await engine.send(3, "+99900000003001", {
+      audioUrl: "https://x/bell.ogg",
+      kind: "sticker",
+      url: "https://x/bell.webp",
+    });
+
+    const upsert = seen.find((e) => e.type === "wa" && e.event === "messages.upsert") as {
+      payload: { messages: { message: Record<string, any> }[] };
+    };
+    const sticker = upsert.payload.messages[0]!.message["stickerMessage"];
+    expect(sticker.url).toBe("https://x/bell.webp");
+    expect(sticker.audioMessage).toEqual({
+      mimetype: "audio/ogg; codecs=opus",
+      url: "https://x/bell.ogg",
+    });
+    // Still a sticker in the thread: the sound is a property of it, not another kind of message.
+    expect(engine.thread(3).at(-1)?.kind).toBe("sticker");
+  });
+
   test("carries the file a media send pointed at, not just its kind", async () => {
     const { engine } = await connected(3);
     const to = "+99900000003001";

@@ -3,6 +3,8 @@ import type {
   DeleteApiMessagesMsgIdResponse,
   GetApiMessagesMsgIdInfoResponse,
   PostApiDecryptMediaResponse,
+  PostApiMessagesAudioStickerBody,
+  PostApiMessagesAudioStickerResponse,
   PostApiMessagesMessageResendResponse,
   PostApiMessagesReactBody,
   PostApiMessagesReactResponse,
@@ -176,6 +178,30 @@ export class MessagesResource {
   /** Remove a reaction. An empty emoji is WhatsApp's convention, not a separate endpoint. */
   async unreact(key: MessageKey) {
     return this.react(key, "");
+  }
+
+  /**
+   * Send a sticker that plays a sound.
+   *
+   * **A wapi extension**, not part of the WasenderAPI interface. It is its own call rather than
+   * a second field on `send()` because `send()` mirrors their body, where two content fields is
+   * an error. Returns what `send()` returns, and the `msgId` behaves like any other.
+   *
+   * The audio must already be **Ogg/Opus** — nothing transcodes it, and WhatsApp reports no
+   * error for a file it cannot play: the sticker simply arrives silent.
+   *
+   * Receiving one needs no new call. It arrives as an ordinary `stickerMessage` carrying a
+   * nested `audioMessage`, so `media.decrypt(message)` returns the sticker, and
+   * `media.decrypt({ audioMessage: message.stickerMessage.audioMessage })` returns its sound.
+   */
+  async sendAudioSticker(input: PostApiMessagesAudioStickerBody) {
+    return data(
+      await this.http.request<PostApiMessagesAudioStickerResponse>(
+        "POST",
+        "/api/messages/audio-sticker",
+        { body: input },
+      ),
+    );
   }
 }
 

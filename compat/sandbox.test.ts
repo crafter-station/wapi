@@ -347,6 +347,56 @@ d("sending", () => {
     expect(r.status).toBe(200);
   });
 
+  /**
+   * Audio stickers — a wapi extension. Only the route's contract is provable here: whether a
+   * phone plays the sound is a fact about WhatsApp, and a fake cannot fail it.
+   */
+  test("an audio sticker answers exactly as a send does", async () => {
+    const contacts = (await json(await api("/api/contacts"))).body["data"] as Record<string, unknown>[];
+    const r = await json(
+      await api("/api/messages/audio-sticker", {
+        body: JSON.stringify({
+          audioUrl: "https://example.com/bell.ogg",
+          stickerUrl: "https://example.com/bell.webp",
+          to: contacts[0]!["jid"],
+        }),
+        method: "POST",
+      }),
+    );
+    expect(r.status).toBe(200);
+    const data = r.body["data"] as Record<string, unknown>;
+    expect(typeof data["msgId"]).toBe("number");
+    expect(data["jid"]).toBe(contacts[0]!["jid"]);
+    expect(data["status"]).toBe("in_progress");
+  });
+
+  test("an audio sticker without its audio is a validation failure, not a silent sticker", async () => {
+    const r = await json(
+      await api("/api/messages/audio-sticker", {
+        body: JSON.stringify({ stickerUrl: "https://example.com/bell.webp", to: "+99900000001001" }),
+        method: "POST",
+      }),
+    );
+    expect(r.status).toBe(422);
+    expect(r.body["message"]).toBe("Validation failed");
+    expect(Object.keys(r.body["errors"] as object)).toContain("audioUrl");
+  });
+
+  // The reason the route exists: the cloned body must keep refusing what it always refused.
+  test("stickerUrl with audioUrl on send-message is still two media fields", async () => {
+    const r = await json(
+      await api("/api/send-message", {
+        body: JSON.stringify({
+          audioUrl: "https://example.com/bell.ogg",
+          stickerUrl: "https://example.com/bell.webp",
+          to: "+99900000001001",
+        }),
+        method: "POST",
+      }),
+    );
+    expect(r.status).toBe(422);
+  });
+
   test("/info reports WhatsApp's types, not the send's", async () => {
     const contacts = (await json(await api("/api/contacts"))).body["data"] as Record<string, unknown>[];
     const sent = await json(

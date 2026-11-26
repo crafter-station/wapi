@@ -44,6 +44,7 @@ export const COVERAGE: Record<string, string> = {
   "messages resend": "postApiMessagesMessageResend",
   read: "postApiMessagesRead",
   react: "postApiMessagesReact",
+  "messages audio-sticker": "postApiMessagesAudioSticker",
 
   // -- media ----------------------------------------------------------------------------------
   "media upload": "postApiUpload",

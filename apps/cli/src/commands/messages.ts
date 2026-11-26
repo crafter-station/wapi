@@ -73,6 +73,35 @@ export function registerMessages(program: Command): void {
     program.command("send").description("Send a message (alias for `messages send`)"),
   ).action(sendAction);
 
+  /**
+   * Its own command, not `send --sticker … --audio …`: those two flags together already mean
+   * "two content fields", which the server refuses, and `--audio` alone means a voice note.
+   * Giving the pair a second meaning would make one command line do different things depending
+   * on which flags happened to accompany it.
+   */
+  messages
+    .command("audio-sticker")
+    .requiredOption("--to <recipient>", "phone number, JID, or a group JID ending @g.us")
+    .requiredOption("--sticker <url>", "sticker URL (WebP)")
+    .requiredOption("--audio <url>", "the sound it plays — must be Ogg/Opus")
+    .option("--session <id>", "act on a specific session")
+    .description("Send a sticker that plays a sound")
+    .action(async (opts: { to: string; sticker: string; audio: string; session?: string }) => {
+      const ctx = context(program.opts());
+      const client = await sessionClient(ctx, opts.session ? Number(opts.session) : undefined);
+      const res = await client.messages.sendAudioSticker({
+        audioUrl: opts.audio,
+        stickerUrl: opts.sticker,
+        to: opts.to,
+      });
+
+      emit(ctx.json, res, () => {
+        info(`${green("✓")} Sent. msgId ${res.msgId} → ${res.jid} (${res.status})`);
+        // WhatsApp accepts audio it cannot play and says nothing, so say it here instead.
+        info(dim("  If it arrives silent, the audio was not Ogg/Opus. Nothing reports that as an error."));
+      });
+    });
+
   messages
     .command("info")
     .argument("<msgId>", "the integer id a send returned")

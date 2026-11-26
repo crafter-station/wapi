@@ -116,3 +116,25 @@ class MessagesResource:
     def unreact(self, key: dict[str, Any]) -> Any:
         """Remove a reaction. An empty emoji is WhatsApp's convention, not a separate endpoint."""
         return self.react(key, "")
+
+    def send_audio_sticker(self, to: str, sticker_url: str, audio_url: str) -> Any:
+        """Send a sticker that plays a sound.
+
+        **A wapi extension**, not part of the WasenderAPI interface. It is its own call rather
+        than a second field on :meth:`send` because that mirrors their body, where two content
+        fields is an error. Returns what :meth:`send` returns.
+
+        The audio must already be **Ogg/Opus** — nothing transcodes it, and WhatsApp reports no
+        error for a file it cannot play: the sticker simply arrives silent.
+
+        Receiving one needs no new call. It arrives as an ordinary ``stickerMessage`` carrying a
+        nested ``audioMessage``; pass ``{"audioMessage": message["stickerMessage"]["audioMessage"]}``
+        to :meth:`Media.decrypt` for the sound.
+        """
+        return data(
+            self._http.request(
+                "POST",
+                "/api/messages/audio-sticker",
+                body={"to": to, "stickerUrl": sticker_url, "audioUrl": audio_url},
+            )
+        )

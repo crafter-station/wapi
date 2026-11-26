@@ -414,8 +414,10 @@ without scanning a QR — by a different route. That would be a wapi extension, 
 an open decision rather than an oversight.
 
 Current extensions: `POST /api/messages/react` (they emit `messages.reaction` as a webhook but
-document no way to send one), the three `/api/sandbox/*` controls, and `webhook_hmac`, which is
-dashboard-only. `/health` reports the cloned count and the extension count separately, so "29
+document no way to send one), `POST /api/messages/audio-sticker` (a WhatsApp feature newer than
+the interface — and deliberately *not* `stickerUrl` + `audioUrl` on `send-message`, which is the
+"extending a documented route" case above), the three `/api/sandbox/*` controls, and
+`webhook_hmac`, which is dashboard-only. `/health` reports the cloned count and the extension count separately, so "29
 routes" stays a true claim about fidelity.
 
 ---
@@ -505,7 +507,7 @@ without a decision to do so.
 Three things are generated rather than written, and should stay that way:
 
 - The **CLI command table** (`components/command-table.tsx`) from `COVERAGE` joined against the
-  route contract. A hand-written list would be the fourth enumeration of the 57 operations and the
+  route contract. A hand-written list would be the fourth enumeration of the 58 operations and the
   only unchecked one.
 - The **"operations covered"** block on each page, from the same `operations:` frontmatter the
   guard reads, so page and guard cannot disagree.
@@ -669,6 +671,12 @@ Every one of these has already broken something here.
 - **Baileys v7 removed the in-memory store.** There is no "ask the socket for contacts", and
   `resyncAppState` emits nothing on a session that already has sync data. Contacts are derived
   from event traffic into `packages/db`.
+- **Baileys' WAProto silently drops what it does not know.** The generated decoder skips unknown
+  fields, and `toJSON` re-drops anything set by hand afterwards. A message type newer than the
+  pinned Baileys therefore arrives as a message with *no content* — no error, no log. Audio
+  stickers (`Message` field 134) were lost this way; `audio-sticker-proto.ts` patches the running
+  proto, and its first test fails on the Baileys upgrade that makes the patch redundant. whatsmeow's
+  proto runs ahead of Baileys' and is the place to check a field Baileys seems not to have.
 - **libsignal can print key material to stdout.** `quiet-signal.ts` diverts console to pino
   before any socket exists. Keep it first.
 
@@ -713,6 +721,11 @@ State these as inferences if you rely on them (see `PLAN.md` §10):
   Baileys' own enum and their example showing `2` for a sent message corroborates it, but the
   mapping itself is not documented.
 - UploadX's SDK on Bun is lightly exercised.
+- **Audio stickers have never been sent or received against real WhatsApp from this repo.** The
+  field numbers are verified against whatsmeow's proto and the encoding against an independent
+  decoder, but everything about how a phone *treats* the message is second-hand, from
+  Baileys #2932: the exact `audio/ogg; codecs=opus` mimetype, `premium: 0`, the ~1 MB ceiling,
+  and that the audio blob uses the ordinary audio media keys. It is a WhatsApp beta.
 
 ---
 

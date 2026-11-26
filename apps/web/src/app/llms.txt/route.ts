@@ -32,7 +32,7 @@ export function GET() {
     "",
     "## Reference",
     "",
-    `- [API reference](https://api.wapi.crafter.run/docs): all 57 endpoints, generated from the contract.`,
+    `- [API reference](https://api.wapi.crafter.run/docs): all 58 endpoints, generated from the contract.`,
     `- [OpenAPI document](https://api.wapi.crafter.run/openapi.json): the raw spec.`,
     "",
   );

@@ -13,7 +13,7 @@ Both credentials travel in the same header:
 Authorization: Bearer <token>
 ```
 
-They are **not** interchangeable. Every one of the 57 operations declares which one it needs, and
+They are **not** interchangeable. Every one of the 58 operations declares which one it needs, and
 sending the other returns `403` — not `401`. That distinction is deliberate: `401` means the
 credential was missing or invalid, `403` means it was valid but of the wrong kind.
 
@@ -59,7 +59,7 @@ cannot show it to you later. Lose it and you revoke it and mint another.
 | Send *into* a sandbox | Session API key |
 
 The reference marks each endpoint, and the [CLI commands](/docs/cli/commands) table lists the
-required credential for all 57 in one place.
+required credential for all 58 in one place.
 
 ## One token is usually enough
 

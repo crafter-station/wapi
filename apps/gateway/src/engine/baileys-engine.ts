@@ -14,12 +14,14 @@ import {
   makeCacheableSignalKeyStore,
   jidNormalizedUser,
   downloadContentFromMessage,
+  prepareWAMessageMedia,
 } from "baileys";
 import type { ConnectionState, WASocket } from "baileys";
 import type { Boom } from "@hapi/boom";
 import type { Logger } from "pino";
 import { usePostgresAuthState } from "@wapi/baileys-auth";
 import { proxyAgentFor } from "./proxy-agent.js";
+import { installAudioStickerProto } from "./audio-sticker-proto.js";
 import { contacts, whatsappSessions, type Db } from "@wapi/db";
 import { and, eq, sql } from "drizzle-orm";
 import type {
@@ -35,6 +37,12 @@ import type {
   SendContent,
   SendOptions,
 } from "@wapi/core";
+
+/**
+ * Before any socket exists, like `quiet-signal`: the first inbound message is decoded by the
+ * proto as it stands at that moment, and an audio sticker decoded by the stock one is gone.
+ */
+installAudioStickerProto();
 
 /** Baileys events forwarded verbatim; their names are already our public webhook names. */
 const FORWARDED = [
@@ -652,6 +660,25 @@ export class BaileysEngine implements WhatsAppEngine {
     entry.lastSendAt = Date.now();
 
     const body = toBaileysContent(content, opts);
+    if (content.kind === "sticker" && content.audioUrl) {
+      /**
+       * A sticker with sound is one message carrying two encrypted blobs, and Baileys only
+       * uploads the one named by the content key. So the audio is uploaded here, and its node
+       * rides along as extra sticker fields — which `audio-sticker-proto` teaches the proto to
+       * keep, and to wrap into `audioStickerMessage` on the wire.
+       *
+       * The mimetype is exact on purpose and `ptt` is deliberately absent: this is what the
+       * official clients were observed to send (Baileys #2932), and a tester there reports that
+       * a bare `audio/ogg` arrives as a silent sticker with no error. `premium: 0` is from the
+       * same captures. None of it is documented by WhatsApp — the feature is still in beta.
+       */
+      const audio = await prepareWAMessageMedia(
+        { audio: { url: content.audioUrl }, mimetype: "audio/ogg; codecs=opus" },
+        { logger: this.logger, upload: entry.sock.waUploadToServer },
+      );
+      body["audioMessage"] = audio.audioMessage;
+      body["premium"] = 0;
+    }
     const sent = await entry.sock.sendMessage(
       to,
       body as never,

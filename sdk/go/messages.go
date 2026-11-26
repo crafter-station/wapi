@@ -158,6 +158,27 @@ func (m *Messages) Unreact(ctx context.Context, key MessageKey) error {
 	return m.React(ctx, key, "")
 }
 
+// SendAudioSticker sends a sticker that plays a sound.
+//
+// A wapi extension, not part of the WasenderAPI interface. It is its own call rather than a
+// second option on Send because Send mirrors their body, where two content fields is an error.
+//
+// The audio must already be Ogg/Opus — nothing transcodes it, and WhatsApp reports no error for
+// a file it cannot play: the sticker simply arrives silent.
+//
+// Receiving one needs no new call. It arrives as an ordinary stickerMessage carrying a nested
+// audioMessage; pass that node to Media.Decrypt as {"audioMessage": ...} for the sound.
+func (m *Messages) SendAudioSticker(ctx context.Context, to, stickerURL, audioURL string) (*SendResult, error) {
+	raw, err := m.t.do(ctx, "POST", "/api/messages/audio-sticker", nil, map[string]any{
+		"to": to, "stickerUrl": stickerURL, "audioUrl": audioURL,
+	})
+	if err != nil {
+		return nil, err
+	}
+	var out SendResult
+	return &out, unwrap(raw, &out)
+}
+
 // Upload stores bytes and returns a permanent URL to pass to Send.
 //
 // Permanent is the point: media is fetched server-side at send time, so an expiring link would

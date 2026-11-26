@@ -735,7 +735,15 @@ function contentToNode(content: SendContent): Record<string, unknown> {
     case "document":
       return { documentMessage: { fileName: content.fileName, url: content.url } };
     case "sticker":
-      return { stickerMessage: { url: content.url } };
+      // The same nesting a real audio sticker has, so a handler written here works there.
+      return {
+        stickerMessage: {
+          url: content.url,
+          ...(content.audioUrl
+            ? { audioMessage: { mimetype: "audio/ogg; codecs=opus", url: content.audioUrl } }
+            : {}),
+        },
+      };
     case "location":
       return {
         locationMessage: {

@@ -787,6 +787,23 @@ export type PostApiMessagesReactResponse = {
   };
 };
 
+/** Request body for `POST /api/messages/audio-sticker`. */
+export type PostApiMessagesAudioStickerBody = {
+  to: string;
+  stickerUrl: string;
+  audioUrl: string;
+};
+
+/** Send a sticker that plays a sound. The audio must be Ogg/Opus. */
+export type PostApiMessagesAudioStickerResponse = {
+  success: true;
+  data: {
+    msgId: number;
+    jid: string;
+    status: string;
+  };
+};
+
 /** Request body for `POST /api/sandbox/sessions`. */
 export type PostApiSandboxSessionsBody = {
   name: string;
@@ -1024,6 +1041,7 @@ export type Operations = {
   postApiGroupsGroupJidParticipantsAdd: { method: "POST"; path: "/api/groups/{groupJid}/participants/add"; status: 200 };
   postApiGroupsGroupJidParticipantsRemove: { method: "POST"; path: "/api/groups/{groupJid}/participants/remove"; status: 200 };
   postApiGroupsInviteAccept: { method: "POST"; path: "/api/groups/invite/accept"; status: 200 };
+  postApiMessagesAudioSticker: { method: "POST"; path: "/api/messages/audio-sticker"; status: 200 };
   postApiMessagesMessageResend: { method: "POST"; path: "/api/messages/{message}/resend"; status: 200 };
   postApiMessagesReact: { method: "POST"; path: "/api/messages/react"; status: 200 };
   postApiMessagesRead: { method: "POST"; path: "/api/messages/read"; status: 200 };

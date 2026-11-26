@@ -366,7 +366,7 @@ function auditWhere(accountId: number, filter: AuditFilter) {
  * The values worth offering as suggestions, from this account's own rows.
  *
  * Read from the data rather than hardcoded: an endpoint list taken from the route contract would
- * offer 57 options, most of which this account has never called, and would miss anything a proxy
+ * offer 58 options, most of which this account has never called, and would miss anything a proxy
  * or a stray client actually hit. Capped because these fill a picker, not a report.
  */
 export async function auditFilterOptions(): Promise<{

@@ -86,7 +86,7 @@ wapi.sessions.connection.connect() disconnect() restart() qrCode()
 wapi.sessions.keys.regenerate()
 wapi.sessions.logs.messages() activity()
 
-wapi.messages.send() info() edit() delete() resend() markRead() react() unreact()
+wapi.messages.send() info() edit() delete() resend() markRead() react() unreact() sendAudioSticker()
 wapi.messages.media.upload() decrypt()
 
 wapi.contacts.list() page() get() onWhatsApp() save() block() unblock() picture()

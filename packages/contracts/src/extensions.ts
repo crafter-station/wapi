@@ -46,6 +46,31 @@ export const postApiMessagesReactBody = z.object({
 });
 
 /**
+ * Audio stickers — a sticker that plays a sound.
+ *
+ * WhatsApp added these after the interface being cloned was written, and WasenderAPI documents
+ * no way to send one. The obvious shape would be `stickerUrl` plus `audioUrl` on
+ * `POST /api/send-message`, and it is refused for the reason at the top of this file: that body
+ * is *theirs*, two content fields in it is an error a client already relies on, and a body that
+ * means "sticker with sound" here and "ambiguous" there is the worst kind of divergence. A route
+ * they never call cannot disagree with them.
+ *
+ * Both fields are URLs, like every other media send, so `POST /api/upload` feeds it unchanged.
+ * The audio must already be Ogg/Opus: nothing here transcodes, and WhatsApp plays nothing — with
+ * no error — if it is anything else.
+ *
+ * Answers exactly as `send-message` does, and the message it creates is an ordinary row: the
+ * `msgId` works with `/info` and `DELETE` like any other.
+ */
+export const postApiMessagesAudioStickerBody = z.object({
+  to: z.string().min(1),
+  /** The sticker itself — WebP, as for `stickerUrl` on `send-message`. */
+  stickerUrl: z.string().url(),
+  /** The sound it plays. Ogg container, Opus codec. */
+  audioUrl: z.string().url(),
+});
+
+/**
  * Sandbox controls.
  *
  * A fake WhatsApp needs a way to be created and driven, and none of it exists upstream — there
@@ -108,6 +133,14 @@ export const EXTENSION_ROUTES = [
     method: "POST",
     operationId: "postApiMessagesReact",
     path: "/api/messages/react",
+    pathParams: [] as string[],
+    scope: "session" as const,
+  },
+  {
+    body: postApiMessagesAudioStickerBody,
+    method: "POST",
+    operationId: "postApiMessagesAudioSticker",
+    path: "/api/messages/audio-sticker",
     pathParams: [] as string[],
     scope: "session" as const,
   },

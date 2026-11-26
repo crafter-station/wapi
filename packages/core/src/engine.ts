@@ -49,7 +49,11 @@ export type SendContent =
   | { kind: "video"; url: string; caption?: string }
   | { kind: "audio"; url: string }
   | { kind: "document"; url: string; fileName?: string; caption?: string }
-  | { kind: "sticker"; url: string }
+  /**
+   * `audioUrl` makes it a sticker that plays a sound — still one message and still a sticker,
+   * which is why it is a field here rather than a kind of its own. Ogg/Opus.
+   */
+  | { kind: "sticker"; url: string; audioUrl?: string }
   | { kind: "location"; latitude: number; longitude: number; name?: string; address?: string }
   | { kind: "contact"; displayName: string; vcard: string }
   | { kind: "poll"; question: string; options: string[]; multiSelect?: boolean };
