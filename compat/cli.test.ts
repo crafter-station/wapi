@@ -127,6 +127,26 @@ d("the CLI", () => {
     expect(thread.find((m) => m.text === "from the suite")?.from_me).toBe(true);
   });
 
+  test("an audio sticker goes through its own endpoint, and refuses to go without its audio", async () => {
+    const to = `+999${String(sessionId).padStart(8, "0")}001`;
+    const sent = await json<{ jid: string; msgId: number; status: string }>(
+      "messages",
+      "audio-sticker",
+      "--to",
+      to,
+      "--sticker",
+      "https://example.com/bell.webp",
+      "--audio",
+      "https://example.com/bell.ogg",
+    );
+    expect(sent.msgId).toBeGreaterThan(0);
+    expect(sent.status).toBe("in_progress");
+
+    // A sticker without its sound is `send --sticker`; this command must not quietly become it.
+    const silent = await wapi("messages", "audio-sticker", "--to", to, "--sticker", "https://example.com/bell.webp");
+    expect(silent.code).toBe(2);
+  });
+
   test("inbound arrives from the other direction", async () => {
     await wapi("sandbox", "inbound", "a reply");
     const thread = await json<{ from_me: boolean; text: string }[]>("sandbox", "thread");

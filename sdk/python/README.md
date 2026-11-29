@@ -13,7 +13,7 @@ pip install "git+https://github.com/crafter-station/wapi.git#subdirectory=sdk/py
 Pin a tag for anything you deploy; `main` moves:
 
 ```bash
-pip install "git+https://github.com/crafter-station/wapi.git@v0.3.1#subdirectory=sdk/python"
+pip install "git+https://github.com/crafter-station/wapi.git@v0.3.2#subdirectory=sdk/python"
 ```
 
 ```python
@@ -59,6 +59,7 @@ client.messages.edit(100024, "corrected")        # short window only
 client.messages.delete(100024)                   # returns a string, not a dict
 client.messages.resend(100024)                   # failed messages only
 client.messages.react(key, "👍")                 # wapi extension
+client.messages.send_audio_sticker(to, sticker_url, audio_url)  # wapi extension; audio must be Ogg/Opus
 client.messages.media.upload(b"...", "image/png")
 
 client.contacts.list()                           # flat list

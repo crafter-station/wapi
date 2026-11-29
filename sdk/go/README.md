@@ -8,12 +8,12 @@ Go resolves subdirectory modules natively, so this is an ordinary `go get` — n
 the TypeScript client:
 
 ```bash
-go get github.com/crafter-station/wapi/sdk/go@v0.3.1
+go get github.com/crafter-station/wapi/sdk/go@v0.3.2
 ```
 
-Pin a tag for anything you deploy; `@main` moves. Note the tag Go resolves is `sdk/go/v0.3.1`,
-not `v0.3.1` — a module in a subdirectory takes a tag prefixed with its path, and the repository
-carries both so `@v0.3.1` above works as written.
+Pin a tag for anything you deploy; `@main` moves. Note the tag Go resolves is `sdk/go/v0.3.2`,
+not `v0.3.2` — a module in a subdirectory takes a tag prefixed with its path, and the repository
+carries both so `@v0.3.2` above works as written.
 
 ```go
 import wapi "github.com/crafter-station/wapi/sdk/go"
@@ -60,6 +60,7 @@ client.Messages.Edit(ctx, 100024, "corrected")        // short window only
 client.Messages.Delete(ctx, 100024)                   // returns a string
 client.Messages.Resend(ctx, 100024)                   // failed messages only
 client.Messages.React(ctx, key, "👍")                 // wapi extension
+client.Messages.SendAudioSticker(ctx, to, stickerURL, audioURL) // wapi extension; audio must be Ogg/Opus
 client.Messages.Media.Upload(ctx, bytes, "image/png", "photo.png")
 
 client.Contacts.List(ctx)                             // flat list

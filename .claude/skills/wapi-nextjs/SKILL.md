@@ -158,6 +158,17 @@ await wapi.messages.unreact(data.key);      // empty emoji clears it
 It takes the WhatsApp `key`, not a `msgId`, because you mostly react to messages someone *else*
 sent and those have no `msgId`.
 
+**A sticker with sound** is one message, not a sticker followed by an audio — and also a **wapi
+extension**, on its own route because `send-message` rejects two media fields:
+
+```ts
+await wapi.messages.sendAudioSticker({ to: phone, stickerUrl, audioUrl }); // audio: Ogg/Opus
+```
+
+Inbound, it arrives as an ordinary `message.stickerMessage` with an `audioMessage` nested inside.
+To decrypt the sound, post the webhook body to `/api/decrypt-media` with `message` replaced by
+`{ audioMessage: message.stickerMessage.audioMessage }`; posting it unchanged decrypts the image.
+
 Media is sent **by URL** — `imageUrl`, `documentUrl` and friends are fetched server-side at send
 time. If the file is not already hosted, `POST /api/upload` first and use the URL it returns:
 that one is permanent, so it still resolves when the message is sent later.
