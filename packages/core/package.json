@@ -13,6 +13,6 @@
     "@wapi/db": "workspace:*",
     "@wapi/contracts": "workspace:*",
     "drizzle-orm": "^0.38.0",
-    "@uploadx-sdk/core": "^0.3.1"
+    "@uploadx-sdk/core": "^0.4.0"
   }
 }

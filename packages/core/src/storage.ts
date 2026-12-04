@@ -28,13 +28,15 @@ export const MAX_UPLOAD_BYTES = 16 * 1024 * 1024;
 /**
  * UploadX-backed storage.
  *
- * Hosted mode: `UploadxAPI.create()` reads `UPLOADX_TOKEN` and `UPLOADX_URL` and resolves the
- * MinIO connection from the dashboard. Setting `MINIO_*` instead bypasses the dashboard
- * entirely and takes priority — the documented escape hatch if the dashboard is unreachable
- * from inside the container, which is a config change with no deploy.
+ * Hosted mode: `UploadxAPI.create()` reads `UPLOADX_TOKEN` and `UPLOADX_URL`. Since SDK 0.4.0
+ * it never holds storage credentials: every upload and every signed URL is a request to the
+ * dashboard (`POST /api/storage`, 30 s timeout), which presigns against S3 or MinIO, whichever
+ * holds this app's files. Below 0.4.0 the dashboard handed out MinIO admin keys instead, and
+ * once UploadX moves an app to S3 it answers those old SDKs with a `410`.
  *
- * `generateSignedURL` goes straight to MinIO in both modes, so the one-hour promise costs no
- * extra network hop either way.
+ * So `generateSignedURL` costs one dashboard round trip per read in hosted mode. Setting
+ * `MINIO_*` instead bypasses the dashboard and takes priority — still the escape hatch, but
+ * only for a self-run MinIO: hosted files live on UploadX's S3 after the migration.
  */
 export async function createUploadxStorage(): Promise<Storage> {
   const { UploadxAPI } = await import("@uploadx-sdk/core/server");

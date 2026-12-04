@@ -720,7 +720,11 @@ State these as inferences if you rely on them (see `PLAN.md` §10):
 - The ack mapping on `/info` — `0` error, `1` pending, `2` sent, `3` delivered, `4` read. It is
   Baileys' own enum and their example showing `2` for a sent message corroborates it, but the
   mapping itself is not documented.
-- UploadX's SDK on Bun is lightly exercised.
+- UploadX's SDK on Bun is lightly exercised. 0.4.0 (the MinIO → S3 migration) passed an
+  upload, signed read and delete from Bun against hosted UploadX while the app was still on
+  MinIO; the same path after UploadX moves the app to S3 (CloudFront URLs) is untested. Keep
+  `@uploadx-sdk/core` at ≥ 0.4.0: an older SDK gets `410` once the app is on S3, and media
+  routes then fail.
 - **Audio stickers have never been sent or received against real WhatsApp from this repo.** The
   field numbers are verified against whatsmeow's proto and the encoding against an independent
   decoder, but everything about how a phone *treats* the message is second-hand, from
