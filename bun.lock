@@ -4,7 +4,7 @@
     "": {
       "name": "wapi",
       "dependencies": {
-        "@uploadx-sdk/core": "^0.3.1",
+        "@uploadx-sdk/core": "^0.4.0",
       },
       "devDependencies": {
         "@types/bun": "^1.4.0",
@@ -26,7 +26,7 @@
     },
     "apps/cli": {
       "name": "@wapi/cli",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "bin": {
         "wapi": "./src/index.ts"
       },
@@ -151,7 +151,7 @@
       "name": "@wapi/core",
       "version": "0.0.0",
       "dependencies": {
-        "@uploadx-sdk/core": "^0.3.1",
+        "@uploadx-sdk/core": "^0.4.0",
         "@wapi/contracts": "workspace:*",
         "@wapi/db": "workspace:*",
         "drizzle-orm": "^0.38.0",
@@ -170,7 +170,7 @@
     },
     "sdk/typescript": {
       "name": "@wapi/sdk",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "devDependencies": {
         "@types/bun": "^1.3.14",
         "@wapi/contracts": "workspace:*",
@@ -793,7 +793,7 @@
 
     "@ungap/structured-clone": ["@ungap/structured-clone@1.3.3", "", {}, "sha512-60YRaenCQcVjYEKOcG824+DRGGIQ3VKErcBoAEDJZz5bKIs2ZG+X/H9Nk+Q6EVkwJk5QNApxbrc5QtBSwtrXAg=="],
 
-    "@uploadx-sdk/core": ["@uploadx-sdk/core@0.3.1", "", { "dependencies": { "minio": "^8.0.1" }, "peerDependencies": { "drizzle-orm": ">=0.30.0", "next": ">=14.0.0", "pg": ">=8.0.0" }, "optionalPeers": ["drizzle-orm", "next", "pg"] }, "sha512-3FR7cEU0hgp0h81WahhVe5hS7SsuIQpBprC1z4zAWkfJ6pft/u9Jr0mtbG6WsPFXTR0F+AONeJl+z8khbBIIWg=="],
+    "@uploadx-sdk/core": ["@uploadx-sdk/core@0.4.0", "", { "dependencies": { "minio": "^8.0.1" }, "peerDependencies": { "drizzle-orm": ">=0.30.0", "next": ">=14.0.0", "pg": ">=8.0.0" }, "optionalPeers": ["drizzle-orm", "next", "pg"] }, "sha512-uITiPlsaOsp6kDaIRkDefKorKG3Fd/eHOUEXMt7D3CbH14mUUT6q+w/L6m5zh9tg4rDyuJbpo307P2JWQbYqFg=="],
 
     "@wapi/api": ["@wapi/api@workspace:apps/api"],
 
