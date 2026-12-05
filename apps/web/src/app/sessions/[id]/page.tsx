@@ -6,12 +6,12 @@ import { LiveSession } from "@/components/live-session";
 import { RegenerateKey } from "@/components/regenerate-key";
 import { RevealKey } from "@/components/reveal-key";
 import { getSession } from "@/lib/data";
+import { getApiPublicUrl } from "@/lib/public-urls";
 
 export const dynamic = "force-dynamic";
 
-const API = "https://api.wapi.crafter.run";
-
 export default async function SessionPage({ params }: { params: Promise<{ id: string }> }) {
+  const API = getApiPublicUrl();
   const { id } = await params;
   const session = await getSession(Number(id));
   if (!session) notFound();
