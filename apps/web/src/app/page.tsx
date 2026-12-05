@@ -4,6 +4,7 @@ import { GithubLink } from "@/components/github-link";
 import { DemoVideo } from "@/components/demo-video";
 import { CopyButton } from "@/components/copy-button";
 import { highlight } from "@/lib/highlight";
+import { getApiPublicUrl } from "@/lib/public-urls";
 
 /**
  * Landing page.
@@ -16,7 +17,7 @@ import { highlight } from "@/lib/highlight";
  * API — showing a curl and its response is the honest equivalent of showing the app.
  */
 
-const API = "https://api.wapi.crafter.run";
+const API = getApiPublicUrl();
 
 /**
  * Landing nav links.

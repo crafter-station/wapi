@@ -1,4 +1,5 @@
 import { source } from "@/lib/source";
+import { getApiPublicUrl } from "@/lib/public-urls";
 
 /**
  * `llms.txt` — the documentation as one index, for agents.
@@ -8,11 +9,11 @@ import { source } from "@/lib/source";
  * agent skill and expects agents to wire it up, and an agent that has to guess at the shape of the
  * docs guesses at the API too.
  */
-export const dynamic = "force-static";
-
-const SITE = process.env["WEB_PUBLIC_URL"] ?? "https://wapi.crafter.run";
+export const dynamic = "force-dynamic";
 
 export function GET() {
+  const SITE = (process.env["WEB_PUBLIC_URL"] ?? "https://wapi.crafter.run").replace(/\/+$/, "");
+  const API = getApiPublicUrl();
   const lines = [
     "# wapi",
     "",
@@ -32,8 +33,8 @@ export function GET() {
     "",
     "## Reference",
     "",
-    `- [API reference](https://api.wapi.crafter.run/docs): all 58 endpoints, generated from the contract.`,
-    `- [OpenAPI document](https://api.wapi.crafter.run/openapi.json): the raw spec.`,
+    `- [API reference](${API}/docs): all 58 endpoints, generated from the contract.`,
+    `- [OpenAPI document](${API}/openapi.json): the raw spec.`,
     "",
   );
 
