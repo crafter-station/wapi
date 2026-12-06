@@ -18,6 +18,7 @@
     "@wapi/core": "workspace:*",
     "@wapi/db": "workspace:*",
     "drizzle-orm": "^0.38.0",
+    "echarts": "^5.6.0",
     "fumadocs-core": "16",
     "fumadocs-mdx": "15",
     "fumadocs-ui": "16",

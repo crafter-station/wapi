@@ -13,7 +13,7 @@ const API = "https://api.wapi.crafter.run";
 export function AppNav({
   active,
 }: {
-  active?: "sessions" | "tokens" | "audit" | "docs";
+  active?: "metrics" | "sessions" | "tokens" | "audit" | "docs";
 }) {
   const link = (href: string, key: string, label: string) => (
     <Link
@@ -48,6 +48,7 @@ export function AppNav({
           wapi<span>.</span>
         </Link>
         <div className="scroll-slim flex min-w-0 flex-1 items-center gap-5 overflow-x-auto whitespace-nowrap text-[0.875rem] sm:gap-6">
+          {link("/metrics", "metrics", "Metrics")}
           {link("/sessions", "sessions", "Sessions")}
           {link("/tokens", "tokens", "Tokens")}
           {link("/audit", "audit", "Audit")}
