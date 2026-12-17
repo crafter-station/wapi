@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { UserButton } from "@clerk/nextjs";
 import { GithubLink } from "./github-link";
-
-const API = "https://api.wapi.crafter.run";
+import { getApiPublicUrl } from "@/lib/public-urls";
 
 /**
  * Dashboard chrome.
@@ -15,6 +14,7 @@ export function AppNav({
 }: {
   active?: "sessions" | "tokens" | "audit" | "docs";
 }) {
+  const apiUrl = getApiPublicUrl();
   const link = (href: string, key: string, label: string) => (
     <Link
       key={key}
@@ -53,7 +53,7 @@ export function AppNav({
           {link("/audit", "audit", "Audit")}
           {link("/docs", "docs", "Docs")}
           <a
-            href={`${API}/docs`}
+            href={`${apiUrl}/docs`}
             className="text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
           >
             API reference

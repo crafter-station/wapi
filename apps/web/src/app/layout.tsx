@@ -52,6 +52,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  colorScheme: "light dark",
   themeColor: [
     { color: "#0a0a0a", media: "(prefers-color-scheme: light)" },
     { color: "#fafafa", media: "(prefers-color-scheme: dark)" },
@@ -68,6 +69,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <ClerkProvider>
       <html lang="en">
+        <head>
+          <style>{`html{color-scheme:light dark;background:#ffffff;color:#0a0a0a}@media(prefers-color-scheme:dark){html{background:#0a0a0a;color:#fafafa}}`}</style>
+        </head>
         <body className={`${sans.variable} ${mono.variable}`}>{children}</body>
       </html>
     </ClerkProvider>

@@ -1,6 +1,5 @@
 import { EXTENSION_ROUTES, ROUTES, tagFor } from "@wapi/contracts";
-
-const API = process.env["NEXT_PUBLIC_API_URL"] ?? "https://api.wapi.crafter.run";
+import { getApiPublicUrl } from "@/lib/public-urls";
 
 /** Every operation, indexed by id, so a page can render one from its frontmatter. */
 type Route = (typeof ROUTES)[number] | (typeof EXTENSION_ROUTES)[number];
@@ -21,6 +20,7 @@ const BY_ID = new Map<string, Route>(
  * be kept in sync with the other by hand.
  */
 export function Operations({ ids }: { ids: string[] }) {
+  const API = getApiPublicUrl();
   const rows = ids.map((id) => [id, BY_ID.get(id)] as const).filter(([, r]) => r !== undefined);
   if (!rows.length) return null;
 

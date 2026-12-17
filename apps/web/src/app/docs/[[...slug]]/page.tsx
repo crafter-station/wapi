@@ -7,10 +7,12 @@ import { source } from "@/lib/source";
 /**
  * Every docs page.
  *
- * Static, like the page it replaces: `generateStaticParams` enumerates the tree at build time, so
- * the whole site is HTML on disk and the Orama search index is built once rather than per request.
+ * Rendered per request rather than prerendered: the API reference links in the shell and in each
+ * page's "operations covered" list come from `API_PUBLIC_URL` in the container environment, which
+ * is not known when the image is built. The search index is built from the same page tree by its
+ * own route, so it is unaffected by this.
  */
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 
 export default async function Page(props: { params: Promise<{ slug?: string[] }> }) {
   const { slug } = await props.params;
@@ -33,10 +35,6 @@ export default async function Page(props: { params: Promise<{ slug?: string[] }>
       </DocsBody>
     </DocsPage>
   );
-}
-
-export function generateStaticParams() {
-  return source.generateParams();
 }
 
 export async function generateMetadata(props: { params: Promise<{ slug?: string[] }> }) {

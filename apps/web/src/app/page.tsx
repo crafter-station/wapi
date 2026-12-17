@@ -4,6 +4,7 @@ import { GithubLink } from "@/components/github-link";
 import { DemoVideo } from "@/components/demo-video";
 import { CopyButton } from "@/components/copy-button";
 import { highlight } from "@/lib/highlight";
+import { getApiPublicUrl } from "@/lib/public-urls";
 
 /**
  * Landing page.
@@ -16,7 +17,11 @@ import { highlight } from "@/lib/highlight";
  * API — showing a curl and its response is the honest equivalent of showing the app.
  */
 
-const API = "https://api.wapi.crafter.run";
+/**
+ * Rendered per request rather than prerendered: the API host comes from `API_PUBLIC_URL` in the
+ * container environment, which is not known when the image is built.
+ */
+export const dynamic = "force-dynamic";
 
 /**
  * Landing nav links.
@@ -28,6 +33,7 @@ const API = "https://api.wapi.crafter.run";
  * breakpoints for this chrome so that fight cannot happen.
  */
 function NavLinks() {
+  const API = getApiPublicUrl();
   return (
     <>
       <a href="#how" className="landing-nav-link">
@@ -85,6 +91,7 @@ function Nav() {
  * other code chrome on the site (`CodeBlock` / `CodeTabs`).
  */
 async function HeroTerminal() {
+  const API = getApiPublicUrl();
   const curl = `curl -X POST ${API}/api/send-message \
   -H "Authorization: Bearer $KEY" \
   -d '{"to":"+51999888777","text":"hello"}'`;
@@ -112,6 +119,7 @@ async function HeroTerminal() {
 }
 
 export default async function Home() {
+  const API = getApiPublicUrl();
   return (
     <>
       <a href="#main" className="skip-link">
