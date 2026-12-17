@@ -50,6 +50,10 @@ function db() {
   return dbSingleton.db;
 }
 
+export function getDb() {
+  return db();
+}
+
 /** Resolve (and lazily create) the account row for the signed-in Clerk user. */
 export async function currentAccountId(): Promise<number> {
   const { userId } = await auth();
