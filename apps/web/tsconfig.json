@@ -9,7 +9,7 @@
     "composite": false,
     "declaration": false,
     "incremental": true,
-    "types": ["node", "react"],
+    "types": ["bun", "node", "react"],
     "plugins": [{ "name": "next" }],
     "paths": { "@/*": ["./src/*"] }
   },

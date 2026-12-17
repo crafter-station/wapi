@@ -48,12 +48,12 @@ export default async function SessionsPage() {
             </p>
           </div>
         ) : (
-          <ul className="mt-10 grid gap-px overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--border)] sm:grid-cols-2">
+          <ul className="mt-10 grid gap-4 sm:grid-cols-2">
             {sessions.map((s) => (
               <li key={s.id}>
                 <Link
                   href={`/sessions/${s.id}`}
-                  className="block bg-[var(--card)] p-6 transition-colors hover:bg-[var(--muted)]"
+                  className="card block p-6 transition-colors hover:bg-[var(--muted)]"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
