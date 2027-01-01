@@ -22,6 +22,7 @@ import type { Logger } from "pino";
 import { usePostgresAuthState } from "@wapi/baileys-auth";
 import { proxyAgentFor } from "./proxy-agent.js";
 import { installAudioStickerProto } from "./audio-sticker-proto.js";
+import { ackStatusStanzas } from "./status-ack.js";
 import { contacts, whatsappSessions, type Db } from "@wapi/db";
 import { and, eq, sql } from "drizzle-orm";
 import type {
@@ -245,6 +246,9 @@ export class BaileysEngine implements WhatsAppEngine {
     this.sessions.set(sessionId, entry);
 
     sock.ev.on("creds.update", auth.saveCreds);
+
+    // Right away: the first ones arrive with the offline backlog and hold up the rest of it.
+    ackStatusStanzas(sock, this.logger);
 
     sock.ev.on("connection.update", (u: Partial<ConnectionState>) => {
       const { connection, lastDisconnect, qr } = u;
