@@ -677,6 +677,10 @@ Every one of these has already broken something here.
   stickers (`Message` field 134) were lost this way; `audio-sticker-proto.ts` patches the running
   proto, and its first test fails on the Baileys upgrade that makes the patch redundant. whatsmeow's
   proto runs ahead of Baileys' and is the place to check a field Baileys seems not to have.
+- **An unacked stanza blocks everything behind it, and the session still reads `connected`.**
+  WhatsApp sends contacts' statuses as `<status>`, which Baileys rc14 never acks. Messages then
+  arrive only in bursts after a reconnect, every 50 minutes. `status-ack.ts` acks them. The sign
+  is `stream errored out` with an `ack` node: its `class` is the tag nobody is listening for.
 - **libsignal can print key material to stdout.** `quiet-signal.ts` diverts console to pino
   before any socket exists. Keep it first.
 
